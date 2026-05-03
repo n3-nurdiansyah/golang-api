@@ -1,27 +1,28 @@
 package handlers
 
 import (
-	"api-golang/models"
+	"api-store/models"
 	"encoding/json"
 	"net/http"
 	"strings"
+	"strconv"
 )
 
 var DataBarang = []models.Barang{
 	{
-		ID:    "BRG-001",
+		ID:    1,
 		Nama:  "Monitor 24 Inch",
 		Harga: 1500000,
 		Stok:  15,
 	},
 	{
-		ID:    "BRG-002",
+		ID:    2,
 		Nama:  "Keyboard Mechanical",
 		Harga: 650000,
 		Stok:  30,
 	},
 	{
-		ID:    "BRG-003",
+		ID:    3,
 		Nama:  "Mouse Wireless",
 		Harga: 250000,
 		Stok:  50,
@@ -75,6 +76,13 @@ func updateBarang(w http.ResponseWriter, r *http.Request) {
 
 	if id == "" {
 		http.Error(w, `{"message": "ID tidak ditemukan"}`, http.StatusBadRequest)
+		return
+	}
+
+	idInt, err := strconv.Atoi(id)
+	if err != nil {
+		http.Error(w, `{"message": "ID tidak valid"}`, http.StatusBadRequest)
+		return
 	}
 
 	var updateBarang models.Barang
@@ -85,7 +93,7 @@ func updateBarang(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for i, barang := range DataBarang {
-		if barang.ID == id {
+		if barang.ID == idInt {
 			DataBarang[i].Nama = updateBarang.Nama
 			DataBarang[i].Harga = updateBarang.Harga 
 			DataBarang[i].Stok = updateBarang.Stok
@@ -110,8 +118,14 @@ func deleteBarang(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	idInt, err := strconv.Atoi(id)
+	if err != nil {
+		http.Error(w, `{"message": "ID tidak valid"}`, http.StatusBadRequest)
+		return
+	}
+
 	for i, barang := range DataBarang {
-		if barang.ID == id {
+		if barang.ID == idInt {
 			DataBarang = append(DataBarang[:i], DataBarang[i+1:]...)
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]interface{}{
